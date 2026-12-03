@@ -11,5 +11,5 @@
     "rootDir": ".",
     "types": ["node"]
   },
-  "include": ["index.ts"]
+  "include": ["*.ts"]
 }

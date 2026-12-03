@@ -8,11 +8,14 @@
   "main": "dist/index.js",
   "scripts": {
     "build": "tsc",
-    "dev": "tsx watch index.ts",
-    "start": "npm run build && node dist/index.js",
+    "chat": "tsx index.ts",
+    "dev": "tsx watch server.ts",
+    "start": "npm run build && node dist/server.js",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@ag-ui/client": "1.0.5",
+    "@copilotkit/runtime": "^1.91.0",
     "@langchain/core": "^1.5.1",
     "@langchain/openai": "^1.8.5",
     "dotenv": "^18.0.10",

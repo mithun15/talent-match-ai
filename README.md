@@ -1,18 +1,22 @@
 # Talent Match AI
 
-A minimal terminal chat agent built with LangChain.js and OpenAI. It keeps
-conversation history and includes a `get_current_time` tool as an example of
-how to give an agent capabilities.
+A minimal LangChain.js agent served to an Angular chat UI through CopilotKit.
+It keeps conversation history and includes a `get_current_time` tool as an
+example of how to give an agent capabilities.
 
 ## Setup
 
 1. Install Node.js 20 or later.
 2. Install dependencies with `npm install`.
 3. Copy `.env.example` to `.env` and set `OPENAI_API_KEY`.
-4. Start the agent with `npm start` (builds the TypeScript source before running).
+4. Start the CopilotKit runtime with `npm run dev`.
+5. In a separate terminal, start the Angular app from `../talent-match-ui` with
+   `npm start`.
 
 Set `OPENAI_MODEL` in `.env` to use a different OpenAI chat model. Type
-`/exit` to end the conversation.
+`/exit` to end the terminal chat.
 
-Run `npm run dev` to start the agent in TypeScript watch mode, or
-`npm run typecheck` to check types without generating build output.
+The Angular app is configured to proxy `/api/copilotkit` to this runtime on
+port 8200. Run `npm run chat` to use the agent in the terminal instead. For a
+production build, run `npm start`; `npm run typecheck` checks the TypeScript
+without generating build output.

@@ -1,15 +1,7 @@
 import "dotenv/config";
-import { createInterface } from "node:readline";
+import { createInterface } from "node:readline/promises";
 import { HumanMessage, type BaseMessage } from "@langchain/core/messages";
-import { ChatOpenAI } from "@langchain/openai";
-import { createAgent, tool } from "langchain";
-import * as z from "zod";
-
-const currentTime = tool(() => new Date().toISOString(), {
-  name: "get_current_time",
-  description: "Get the current date and time in ISO 8601 format.",
-  schema: z.object({}),
-});
+import { createTalentMatchAgent } from "./agent";
 
 function getMessageText(message: BaseMessage | undefined): string {
   if (!message) return "";
@@ -24,46 +16,40 @@ function getMessageText(message: BaseMessage | undefined): string {
 }
 
 async function main(): Promise<void> {
-  if (!process.env.OPENAI_API_KEY) {
-    throw new Error("Set OPENAI_API_KEY in your environment or .env file.");
-  }
-
-  const model = new ChatOpenAI({
-    model: process.env.OPENAI_MODEL ?? "gpt-4o-mini",
-    temperature: 0,
-  });
-  const agent = createAgent({
-    model,
-    tools: [currentTime],
-    systemPrompt: "You are a helpful assistant. Be concise and accurate.",
-  });
-  const readline = createInterface({
+  const agent = createTalentMatchAgent();
+  const terminal = createInterface({
     input: process.stdin,
     output: process.stdout,
+  });
+  let inputClosed = false;
+  terminal.once("close", () => {
+    inputClosed = true;
   });
   let messages: BaseMessage[] = [];
 
   console.log("LangChain assistant. Ask a question or type /exit to quit.");
-  process.stdout.write("You: ");
 
   try {
-    for await (const line of readline) {
-      const input = line.trim();
-      if (input === "/exit") break;
-      if (!input) {
-        process.stdout.write("You: ");
-        continue;
+    while (true) {
+      let input: string;
+      try {
+        input = (await terminal.question("You: ")).trim();
+      } catch (error) {
+        if (inputClosed) break;
+        throw error;
       }
+
+      if (input === "/exit") break;
+      if (!input) continue;
 
       messages.push(new HumanMessage(input));
       const result = await agent.invoke({ messages });
       messages = result.messages;
 
       console.log(`Agent: ${getMessageText(messages.at(-1))}`);
-      process.stdout.write("You: ");
     }
   } finally {
-    readline.close();
+    terminal.close();
   }
 
   console.log("\nGoodbye!");
