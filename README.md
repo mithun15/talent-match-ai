@@ -20,3 +20,19 @@ The Angular app is configured to proxy `/api/copilotkit` to this runtime on
 port 8200. Run `npm run chat` to use the agent in the terminal instead. For a
 production build, run `npm start`; `npm run typecheck` checks the TypeScript
 without generating build output.
+
+## Resume upload backend
+
+The resume API runs separately from the CopilotKit runtime:
+
+```bash
+cd nest-backend
+npm install
+npm run start:dev
+```
+
+The API listens on port `8300` by default. Upload a PDF or DOCX resume with:
+
+```bash
+curl -F "resume=@/path/to/resume.pdf" http://localhost:8300/api/resumes/upload
+```
