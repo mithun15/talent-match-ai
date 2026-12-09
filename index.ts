@@ -1,7 +1,9 @@
 import "dotenv/config";
+import { randomUUID } from "node:crypto";
 import { createInterface } from "node:readline/promises";
 import { HumanMessage, type BaseMessage } from "@langchain/core/messages";
 import { createTalentMatchAgent } from "./agent";
+import { shutdownTracing, startChatTrace } from "./observability";
 
 function getMessageText(message: BaseMessage | undefined): string {
   if (!message) return "";
@@ -26,6 +28,7 @@ async function main(): Promise<void> {
     inputClosed = true;
   });
   let messages: BaseMessage[] = [];
+  const sessionId = randomUUID();
 
   console.log("LangChain assistant. Ask a question or type /exit to quit.");
 
@@ -43,13 +46,24 @@ async function main(): Promise<void> {
       if (!input) continue;
 
       messages.push(new HumanMessage(input));
-      const result = await agent.invoke({ messages });
-      messages = result.messages;
+      const chatTrace = startChatTrace(input, sessionId);
+      try {
+        const result = await chatTrace.run(() =>
+          agent.invoke({ messages }, { callbacks: chatTrace.callbacks }),
+        );
+        messages = result.messages;
+      } catch (error) {
+        chatTrace.end("", error);
+        throw error;
+      }
 
-      console.log(`Agent: ${getMessageText(messages.at(-1))}`);
+      const answer = getMessageText(messages.at(-1));
+      chatTrace.end(answer);
+      console.log(`Agent: ${answer}`);
     }
   } finally {
     terminal.close();
+    await shutdownTracing();
   }
 
   console.log("\nGoodbye!");

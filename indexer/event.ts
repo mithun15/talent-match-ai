@@ -9,6 +9,8 @@ export const resumeUploadedSchema = z.object({
   occurredAt: z.string(),
   resume: z.object({
     id: z.string().min(1),
+    // Not sent by the upload API yet: it has no notion of a candidate.
+    candidateId: z.string().min(1).optional(),
     bucket: z.string().min(1),
     key: z.string().min(1),
     originalName: z.string(),

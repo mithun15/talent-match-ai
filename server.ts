@@ -5,6 +5,7 @@ import { EventType } from "@ag-ui/client";
 import {
   AIMessage,
   HumanMessage,
+  ToolMessage,
   type BaseMessage,
 } from "@langchain/core/messages";
 import {
@@ -14,8 +15,11 @@ import {
 } from "@copilotkit/runtime/v2";
 import { createCopilotNodeListener } from "@copilotkit/runtime/v2/node";
 import { createTalentMatchAgent } from "./agent";
+import { warmUpReranker } from "./indexer/rerank";
+import { startChatTrace } from "./observability";
 
 const langChainAgent = createTalentMatchAgent();
+warmUpReranker();
 
 function getTextContent(content: unknown): string {
   if (typeof content === "string") return content;
@@ -41,42 +45,109 @@ const copilotAgent = new BuiltInAgent({
   type: "custom",
   factory: async ({ input, abortSignal }) => {
     async function* responseEvents() {
-      const messageId = randomUUID();
-      yield {
-        type: EventType.TEXT_MESSAGE_START,
-        messageId,
-        role: "assistant" as const,
-      };
-
+      // Set while a text message is being streamed. A search closes it, so the
+      // UI shows: search results card, then the answer.
+      let messageId: string | undefined;
+      const searchCalls = new Set<string>();
       const messages: BaseMessage[] = [];
       for (const message of input.messages) {
         const content = getTextContent(message.content);
         if (message.role === "user") {
           messages.push(new HumanMessage(content));
-        } else if (message.role === "assistant") {
+        } else if (message.role === "assistant" && content) {
           messages.push(new AIMessage(content));
         }
       }
 
-      const stream = await langChainAgent.stream(
-        { messages },
-        { streamMode: "messages", signal: abortSignal },
+      const chatTrace = startChatTrace(
+        messages.at(-1)?.text ?? "",
+        input.threadId,
       );
+      let answer = "";
+      let failure: unknown;
 
-      for await (const [chunk] of stream) {
-        if (chunk.getType() !== "ai") continue;
+      try {
+        const stream = await chatTrace.run(() =>
+          langChainAgent.stream(
+            { messages },
+            {
+              // "messages" streams text; "updates" has complete tool calls.
+              streamMode: ["messages", "updates"],
+              signal: abortSignal,
+              callbacks: chatTrace.callbacks,
+            },
+          ),
+        );
 
-        const delta = getTextContent(chunk.content);
-        if (delta) {
-          yield {
-            type: EventType.TEXT_MESSAGE_CONTENT,
-            messageId,
-            delta,
-          };
+        for await (const [mode, data] of stream) {
+          if (mode === "messages") {
+            const [chunk] = data;
+            if (chunk.getType() !== "ai") continue;
+
+            const delta = getTextContent(chunk.content);
+            if (!delta) continue;
+
+            if (!messageId) {
+              messageId = randomUUID();
+              yield {
+                type: EventType.TEXT_MESSAGE_START,
+                messageId,
+                role: "assistant" as const,
+              };
+            }
+            answer += delta;
+            yield { type: EventType.TEXT_MESSAGE_CONTENT, messageId, delta };
+            continue;
+          }
+
+          // Forward resume searches so the UI can show the retrieved chunks.
+          const updated = Object.values(data).flatMap(
+            (update) => (update as { messages?: BaseMessage[] }).messages ?? [],
+          );
+          for (const message of updated) {
+            if (AIMessage.isInstance(message)) {
+              for (const call of message.tool_calls ?? []) {
+                if (call.name !== "search_resumes" || !call.id) continue;
+                searchCalls.add(call.id);
+
+                if (messageId) {
+                  yield { type: EventType.TEXT_MESSAGE_END, messageId };
+                  messageId = undefined;
+                }
+                yield {
+                  type: EventType.TOOL_CALL_START,
+                  toolCallId: call.id,
+                  toolCallName: call.name,
+                };
+                yield {
+                  type: EventType.TOOL_CALL_ARGS,
+                  toolCallId: call.id,
+                  delta: JSON.stringify(call.args),
+                };
+                yield { type: EventType.TOOL_CALL_END, toolCallId: call.id };
+              }
+            } else if (
+              ToolMessage.isInstance(message) &&
+              searchCalls.has(message.tool_call_id)
+            ) {
+              yield {
+                type: EventType.TOOL_CALL_RESULT,
+                messageId: randomUUID(),
+                toolCallId: message.tool_call_id,
+                content: getTextContent(message.content),
+                role: "tool" as const,
+              };
+            }
+          }
         }
+      } catch (error) {
+        failure = error;
+        throw error;
+      } finally {
+        chatTrace.end(answer, failure);
       }
 
-      yield { type: EventType.TEXT_MESSAGE_END, messageId };
+      if (messageId) yield { type: EventType.TEXT_MESSAGE_END, messageId };
     }
 
     return responseEvents();

@@ -1,3 +1,4 @@
+import { shutdownTracing } from "../observability";
 import { assertRuntimeConfig, config } from "./config";
 import { startConsumer } from "./consumer";
 import { initVectorStore } from "./vectorstore";
@@ -15,6 +16,7 @@ async function main(): Promise<void> {
   const shutdown = async (signal: string) => {
     console.log(`[indexer] ${signal} received, shutting down`);
     await stop();
+    await shutdownTracing();
     process.exit(0);
   };
   process.on("SIGINT", () => void shutdown("SIGINT"));

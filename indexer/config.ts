@@ -41,12 +41,30 @@ export const config = {
     // Must match the model: 1536 for text-embedding-3-small, 3072 for -large.
     dimensions: optionalNumber("EMBEDDING_DIMENSIONS", 1536),
   },
+  reranker: {
+    // Local cross-encoder; "none" turns reranking off.
+    model: process.env.RERANKER_MODEL || "mixedbread-ai/mxbai-rerank-xsmall-v1",
+  },
   chunking: {
-    size: optionalNumber("CHUNK_SIZE", 1000),
-    overlap: optionalNumber("CHUNK_OVERLAP", 150),
+    strategy: process.env.CHUNKING_STRATEGY || "section-aware",
+    // Chat model that finds sections, jobs and projects in a resume.
+    structureModel:
+      process.env.STRUCTURE_MODEL || process.env.OPENAI_MODEL || "gpt-4o-mini",
+    // All in tokens. Blocks up to the maximum stay whole; longer ones are split
+    // into pieces of up to the target size.
+    targetTokens: optionalNumber("CHUNK_TARGET_TOKENS", 400),
+    maxTokens: optionalNumber("CHUNK_MAX_TOKENS", 500),
+    overlapTokens: optionalNumber("CHUNK_OVERLAP_TOKENS", 50),
+    minTokens: optionalNumber("CHUNK_MIN_TOKENS", 50),
   },
 };
 
 export function assertRuntimeConfig(): void {
   required("OPENAI_API_KEY");
+  const { targetTokens, maxTokens, overlapTokens, minTokens } = config.chunking;
+  if (targetTokens > maxTokens || Math.max(overlapTokens, minTokens) >= targetTokens) {
+    throw new Error(
+      "Chunk sizes need CHUNK_TARGET_TOKENS <= CHUNK_MAX_TOKENS, with overlap and minimum below the target.",
+    );
+  }
 }
