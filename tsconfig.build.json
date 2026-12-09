@@ -1,0 +1,7 @@
+{
+  // Used by the Docker builds: the server and the indexer only. Skips the eval
+  // harness and test files, which don't ship in the images.
+  "extends": "./tsconfig.json",
+  "include": ["*.ts", "indexer/**/*.ts"],
+  "exclude": ["**/*.test.ts"]
+}

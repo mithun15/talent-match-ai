@@ -17,16 +17,16 @@ function required(name: string): string {
 }
 
 export const config = {
-  kafka: {
-    brokers: (process.env.KAFKA_BROKERS ?? "localhost:9092")
-      .split(",")
-      .map((broker) => broker.trim())
-      .filter(Boolean),
-    clientId: process.env.KAFKA_INDEXER_CLIENT_ID ?? "talent-match-indexer",
-    groupId: process.env.KAFKA_INDEXER_GROUP_ID ?? "resume-indexer",
-    topic: process.env.KAFKA_RESUME_UPLOADED_TOPIC ?? "resume.uploaded",
-    dlqTopic: process.env.KAFKA_RESUME_DLQ_TOPIC ?? "resume.uploaded.dlq",
+  queue: {
+    // SQS queue the upload API writes to, and the dead-letter queue for failures.
+    url: process.env.SQS_QUEUE_URL,
+    dlqUrl: process.env.SQS_DLQ_URL,
+    // Receives per message before it goes to the DLQ. Keep it <= the queue's
+    // own maxReceiveCount, or the queue gives up first and the DLQ message
+    // carries no error text.
     maxAttempts: optionalNumber("INDEXER_MAX_ATTEMPTS", 3),
+    waitSeconds: Math.min(optionalNumber("SQS_WAIT_SECONDS", 20), 20),
+    retryBackoffSeconds: optionalNumber("INDEXER_RETRY_BACKOFF_SECONDS", 30),
   },
   aws: {
     region: process.env.AWS_REGION,
@@ -58,6 +58,12 @@ export const config = {
     minTokens: optionalNumber("CHUNK_MIN_TOKENS", 50),
   },
 };
+
+/** Extra checks for the long-running indexer. Reindex doesn't use the queue. */
+export function assertQueueConfig(): void {
+  required("SQS_QUEUE_URL");
+  required("SQS_DLQ_URL");
+}
 
 export function assertRuntimeConfig(): void {
   required("OPENAI_API_KEY");

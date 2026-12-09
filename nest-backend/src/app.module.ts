@@ -1,8 +1,10 @@
 import { Module } from "@nestjs/common";
-import { KafkaModule } from "./kafka/kafka.module";
+import { HealthController } from "./health.controller";
+import { QueueModule } from "./queue/queue.module";
 import { ResumeModule } from "./resume/resume.module";
 
 @Module({
-  imports: [KafkaModule, ResumeModule],
+  imports: [QueueModule, ResumeModule],
+  controllers: [HealthController],
 })
 export class AppModule {}

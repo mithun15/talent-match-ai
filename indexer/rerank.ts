@@ -12,8 +12,9 @@ async function loadModel(): Promise<Scorer> {
   // Imported here so processes that never search don't load the model runtime.
   const { AutoModelForSequenceClassification, AutoTokenizer, env } =
     await import("@huggingface/transformers");
-  // Outside node_modules, so reinstalling doesn't delete the download.
-  env.cacheDir = resolve(".models");
+  // Outside node_modules, so reinstalling doesn't delete the download. Docker
+  // images set RERANKER_CACHE_DIR to a folder that was filled at build time.
+  env.cacheDir = resolve(process.env.RERANKER_CACHE_DIR || ".models");
 
   const tokenizer = await AutoTokenizer.from_pretrained(config.reranker.model);
   const model = await AutoModelForSequenceClassification.from_pretrained(

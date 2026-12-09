@@ -16,7 +16,7 @@ import {
 import { createCopilotNodeListener } from "@copilotkit/runtime/v2/node";
 import { createTalentMatchAgent } from "./agent";
 import { warmUpReranker } from "./indexer/rerank";
-import { startChatTrace } from "./observability";
+import { shutdownTracing, startChatTrace } from "./observability";
 
 const langChainAgent = createTalentMatchAgent();
 warmUpReranker();
@@ -159,15 +159,55 @@ const runtime = new CopilotRuntime({
   runner: new InMemoryAgentRunner(),
 });
 
+// CORS_ORIGIN is a comma-separated list of allowed origins. Unset allows any
+// origin, which is fine for local development but not for production.
+const corsOrigins = (process.env.CORS_ORIGIN ?? "")
+  .split(",")
+  .map((origin) => origin.trim())
+  .filter(Boolean);
+
+const copilotListener = createCopilotNodeListener({
+  runtime,
+  basePath: "/api/copilotkit",
+  cors: corsOrigins.length ? { origin: corsOrigins } : true,
+});
+
 const port = Number(process.env.PORT ?? 8200);
-const server = createServer(
-  createCopilotNodeListener({
-    runtime,
-    basePath: "/api/copilotkit",
-    cors: true,
-  }),
-);
+const server = createServer((req, res) => {
+  // Liveness probe for the load balancer / container orchestrator.
+  if (req.url === "/healthz") {
+    res.writeHead(200, { "content-type": "application/json" });
+    res.end('{"status":"ok"}');
+    return;
+  }
+  copilotListener(req, res);
+});
 
 server.listen(port, () => {
   console.log(`CopilotKit runtime listening at http://localhost:${port}/api/copilotkit`);
 });
+
+// On SIGTERM (a deploy or scale-in) stop taking new connections, let running
+// chat streams finish, flush traces, then exit. If a stream is still open after
+// the grace period, exit anyway so the platform doesn't have to kill us.
+const shutdownGraceMs = Number(process.env.SHUTDOWN_GRACE_MS ?? 25_000);
+let shuttingDown = false;
+
+function shutdown(signal: string): void {
+  if (shuttingDown) return;
+  shuttingDown = true;
+  console.log(`${signal} received, shutting down`);
+
+  setTimeout(() => {
+    console.warn("Grace period over, closing remaining connections");
+    server.closeAllConnections();
+  }, shutdownGraceMs).unref();
+
+  server.close(() => {
+    void shutdownTracing().finally(() => process.exit(0));
+  });
+  server.closeIdleConnections();
+}
+
+process.on("SIGTERM", () => shutdown("SIGTERM"));
+process.on("SIGINT", () => shutdown("SIGINT"));

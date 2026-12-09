@@ -1,10 +1,11 @@
 import { shutdownTracing } from "../observability";
-import { assertRuntimeConfig, config } from "./config";
+import { assertQueueConfig, assertRuntimeConfig, config } from "./config";
 import { startConsumer } from "./consumer";
 import { initVectorStore } from "./vectorstore";
 
 async function main(): Promise<void> {
   assertRuntimeConfig();
+  assertQueueConfig();
 
   await initVectorStore();
   console.log(

@@ -1,0 +1,113 @@
+# Runs the whole app on ONE EC2 server (see docs/aws-phase1-runbook.md, steps 10-12).
+#
+# - Images come from your ECR repositories ($REG, $IMAGE_TAG are set in .env).
+# - Qdrant runs here as a container (data on the server's disk, a Docker volume);
+#   it publishes no port, so only the other containers can reach it. The queue is
+#   real SQS.
+# - There are no AWS keys: the containers use the server's IAM role.
+# - Caddy is the only container with a port open to the outside (80). It routes
+#   /api/copilotkit* to chat and /api/resumes* to upload-api, and rejects any
+#   request that doesn't carry CloudFront's secret header.
+# - Settings come from .env (built by refresh-env.sh). If you add a setting
+#   (for example CHUNK_TARGET_TOKENS), add it to the service's `environment`
+#   here and to env.base: containers don't read .env by themselves.
+name: talent-match
+
+services:
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+    environment:
+      ORIGIN_VERIFY: ${ORIGIN_VERIFY:?set ORIGIN_VERIFY in .env}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+    depends_on:
+      - chat
+      - upload-api
+    logging:
+      driver: awslogs
+      options:
+        awslogs-region: ${AWS_REGION}
+        awslogs-group: /ecs/talent-match-caddy
+
+  qdrant:
+    image: qdrant/qdrant:v1.20.3
+    restart: unless-stopped
+    environment:
+      QDRANT__SERVICE__API_KEY: ${QDRANT_API_KEY}
+      QDRANT__LOG_LEVEL: INFO
+    volumes:
+      - qdrant_storage:/qdrant/storage
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c ':> /dev/tcp/127.0.0.1/6333' || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    logging:
+      driver: awslogs
+      options:
+        awslogs-region: ${AWS_REGION}
+        awslogs-group: /ecs/talent-match-qdrant
+
+  chat:
+    image: ${REG}/talent-match-chat:${IMAGE_TAG:-v1}
+    restart: unless-stopped
+    stop_grace_period: 30s
+    environment:
+      PORT: "8200"
+      OPENAI_API_KEY: ${OPENAI_API_KEY}
+      QDRANT_URL: ${QDRANT_URL}
+      QDRANT_API_KEY: ${QDRANT_API_KEY}
+      QDRANT_COLLECTION: ${QDRANT_COLLECTION:-resumes}
+      CORS_ORIGIN: ${CORS_ORIGIN}
+    depends_on:
+      qdrant:
+        condition: service_healthy
+    logging:
+      driver: awslogs
+      options:
+        awslogs-region: ${AWS_REGION}
+        awslogs-group: /ecs/talent-match-chat
+
+  upload-api:
+    image: ${REG}/talent-match-upload-api:${IMAGE_TAG:-v1}
+    restart: unless-stopped
+    stop_grace_period: 30s
+    environment:
+      PORT: "8300"
+      AWS_REGION: ${AWS_REGION}
+      AWS_S3_BUCKET: ${AWS_S3_BUCKET}
+      AWS_S3_RESUME_PREFIX: ${AWS_S3_RESUME_PREFIX:-resumes}
+      SQS_QUEUE_URL: ${SQS_QUEUE_URL}
+      CORS_ORIGIN: ${CORS_ORIGIN}
+    logging:
+      driver: awslogs
+      options:
+        awslogs-region: ${AWS_REGION}
+        awslogs-group: /ecs/talent-match-upload-api
+
+  indexer:
+    image: ${REG}/talent-match-indexer:${IMAGE_TAG:-v1}
+    restart: unless-stopped
+    stop_grace_period: 60s
+    environment:
+      AWS_REGION: ${AWS_REGION}
+      OPENAI_API_KEY: ${OPENAI_API_KEY}
+      QDRANT_URL: ${QDRANT_URL}
+      QDRANT_API_KEY: ${QDRANT_API_KEY}
+      QDRANT_COLLECTION: ${QDRANT_COLLECTION:-resumes}
+      SQS_QUEUE_URL: ${SQS_QUEUE_URL}
+      SQS_DLQ_URL: ${SQS_DLQ_URL}
+    depends_on:
+      qdrant:
+        condition: service_healthy
+    logging:
+      driver: awslogs
+      options:
+        awslogs-region: ${AWS_REGION}
+        awslogs-group: /ecs/talent-match-indexer
+
+volumes:
+  qdrant_storage:

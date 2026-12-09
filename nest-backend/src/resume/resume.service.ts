@@ -8,10 +8,7 @@ import {
 } from "@nestjs/common";
 import { randomUUID } from "node:crypto";
 import { extname } from "node:path";
-import { KafkaProducerService } from "../kafka/kafka-producer.service";
-
-export const RESUME_UPLOADED_TOPIC =
-  process.env.KAFKA_RESUME_UPLOADED_TOPIC ?? "resume.uploaded";
+import { SqsProducerService } from "../queue/sqs-producer.service";
 
 /** Payload consumed by the LangChain indexing service. Keep it backwards compatible. */
 export interface ResumeUploadedEvent {
@@ -38,7 +35,7 @@ export interface UploadedResume {
   bucket: string;
   key: string;
   location: string;
-  /** The resume.uploaded event is on Kafka; indexing happens asynchronously. */
+  /** The resume.uploaded event is on the queue; indexing happens asynchronously. */
   indexing: "queued";
 }
 
@@ -53,7 +50,7 @@ export class ResumeService {
   // AWS_SECRET_ACCESS_KEY env vars, shared profile, or an IAM role).
   private readonly s3 = new S3Client({ region: process.env.AWS_REGION });
 
-  constructor(private readonly kafka: KafkaProducerService) {}
+  constructor(private readonly queue: SqsProducerService) {}
 
   async save(file: Express.Multer.File): Promise<UploadedResume> {
     if (!file.buffer) {
@@ -121,7 +118,7 @@ export class ResumeService {
   // sit in S3 and never be indexed. The object is left in place; a retry uploads a new copy.
   private async publishUploaded(event: ResumeUploadedEvent): Promise<void> {
     try {
-      await this.kafka.publish(RESUME_UPLOADED_TOPIC, event.resume.id, event);
+      await this.queue.publish(event);
     } catch (error) {
       this.logger.error(
         `Failed to publish ${event.type} for s3://${event.resume.bucket}/${event.resume.key}`,

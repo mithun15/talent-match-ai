@@ -1,0 +1,39 @@
+# Chat server (server.ts): CopilotKit runtime + LangChain agent. Port 8200.
+# Build from the repo root:  docker build -f Dockerfile.chat -t talent-match-chat .
+
+# --- Reranker model -----------------------------------------------------------
+# Its own stage and layer, so it is downloaded once and not on every code change.
+FROM node:22-bookworm-slim AS models
+WORKDIR /app
+ENV RERANKER_CACHE_DIR=/app/.models
+COPY package.json package-lock.json ./
+RUN npm ci
+COPY indexer/config.ts indexer/rerank.ts ./indexer/
+COPY scripts ./scripts
+RUN npx tsx scripts/prefetch-reranker.ts
+
+# --- Compile TypeScript -------------------------------------------------------
+FROM node:22-bookworm-slim AS build
+WORKDIR /app
+COPY package.json package-lock.json ./
+RUN npm ci
+COPY tsconfig.json tsconfig.build.json ./
+COPY *.ts ./
+COPY indexer ./indexer
+RUN npx tsc -p tsconfig.build.json
+
+# --- Runtime ------------------------------------------------------------------
+FROM node:22-bookworm-slim AS runtime
+WORKDIR /app
+ENV NODE_ENV=production \
+    PORT=8200 \
+    RERANKER_CACHE_DIR=/app/.models
+COPY package.json package-lock.json ./
+RUN npm ci --omit=dev && npm cache clean --force
+COPY --from=build /app/dist ./dist
+COPY --from=models --chown=node:node /app/.models ./.models
+USER node
+EXPOSE 8200
+HEALTHCHECK --interval=30s --timeout=5s --start-period=60s --retries=3 \
+  CMD node -e "fetch('http://127.0.0.1:'+process.env.PORT+'/healthz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+CMD ["node", "dist/server.js"]

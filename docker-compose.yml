@@ -18,52 +18,87 @@ services:
       timeout: 5s
       retries: 5
 
-  kafka:
-    image: apache/kafka:latest
-    container_name: talent-match-kafka
+  # Local stand-in for Amazon SQS. Queues are defined in docker/elasticmq.conf.
+  # Browse messages at http://localhost:9325
+  elasticmq:
+    image: softwaremill/elasticmq-native:latest
+    container_name: talent-match-elasticmq
     restart: unless-stopped
     ports:
-      - "9092:9092" # host clients (nest-backend, langchain consumer)
-    environment:
-      # Single-node KRaft (no ZooKeeper): this node is both broker and controller
-      KAFKA_NODE_ID: 1
-      KAFKA_PROCESS_ROLES: broker,controller
-      KAFKA_LISTENERS: PLAINTEXT://:9092,INTERNAL://:19092,CONTROLLER://:9093
-      # PLAINTEXT = host clients via localhost, INTERNAL = other containers via kafka:19092
-      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://localhost:9092,INTERNAL://kafka:19092
-      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
-      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT,INTERNAL:PLAINTEXT
-      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@localhost:9093
-      KAFKA_INTER_BROKER_LISTENER_NAME: INTERNAL
-      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "false"
-      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
-      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
-      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
-      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+      - "9324:9324" # SQS API
+      - "9325:9325" # web UI
     volumes:
-      - kafka_data:/var/lib/kafka/data
-    healthcheck:
-      test: ["CMD-SHELL", "/opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server localhost:9092 > /dev/null 2>&1"]
-      interval: 10s
-      timeout: 10s
-      retries: 10
-      start_period: 15s
+      - ./docker/elasticmq.conf:/opt/elasticmq.conf:ro
 
-  # One-shot job: creates topics once the broker is healthy, then exits
-  kafka-init:
-    image: apache/kafka:latest
-    container_name: talent-match-kafka-init
+  # --- App services ---------------------------------------------------------
+  # `docker compose up --build` starts everything. Each reads your .env, then
+  # overrides the hosts that only make sense on the host machine: inside a
+  # container "localhost" is the container itself, so Qdrant and the queue are
+  # reached by their service names instead. The queue is a local SQS stand-in
+  # (ElasticMQ), not your real AWS queue.
+  #
+  # AWS: S3 is the real AWS service, so set AWS_REGION and AWS_S3_BUCKET in .env
+  # and give the containers credentials: either AWS_ACCESS_KEY_ID /
+  # AWS_SECRET_ACCESS_KEY in .env, or an AWS_PROFILE from ~/.aws (mounted below).
+
+  chat:
+    build:
+      context: .
+      dockerfile: Dockerfile.chat
+    container_name: talent-match-chat
+    restart: unless-stopped
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      PORT: "8200"
+      QDRANT_URL: http://qdrant:6333
+    ports:
+      - "8200:8200" # CopilotKit runtime (the Angular app proxies /api/copilotkit here)
     depends_on:
-      kafka:
+      qdrant:
         condition: service_healthy
-    restart: "no"
-    entrypoint: ["/bin/sh", "-c"]
-    command:
-      - |
-        /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:19092 --create --if-not-exists --topic resume.uploaded --partitions 3 --replication-factor 1
-        /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:19092 --create --if-not-exists --topic resume.uploaded.dlq --partitions 1 --replication-factor 1
-        /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:19092 --list
+
+  upload-api:
+    build:
+      context: ./nest-backend
+    container_name: talent-match-upload-api
+    restart: unless-stopped
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      PORT: "8300"
+      SQS_QUEUE_URL: http://elasticmq:9324/000000000000/resume-uploaded
+      AWS_ENDPOINT_URL_SQS: http://elasticmq:9324
+    ports:
+      - "8300:8300" # POST /api/resumes/upload
+    volumes:
+      - ${HOME}/.aws:/home/node/.aws:ro
+    depends_on:
+      - elasticmq
+
+  indexer:
+    build:
+      context: .
+      dockerfile: Dockerfile.indexer
+    container_name: talent-match-indexer
+    restart: unless-stopped
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      QDRANT_URL: http://qdrant:6333
+      SQS_QUEUE_URL: http://elasticmq:9324/000000000000/resume-uploaded
+      SQS_DLQ_URL: http://elasticmq:9324/000000000000/resume-uploaded-dlq
+      AWS_ENDPOINT_URL_SQS: http://elasticmq:9324
+    volumes:
+      - ${HOME}/.aws:/home/node/.aws:ro
+    depends_on:
+      qdrant:
+        condition: service_healthy
+      elasticmq:
+        condition: service_started
 
 volumes:
-  kafka_data:
   qdrant_storage:

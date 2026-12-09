@@ -1,0 +1,31 @@
+# Front door of the server. CloudFront sends every request here on port 80.
+{
+	auto_https off   # TLS is done by CloudFront; this is plain HTTP behind it
+	admin off
+}
+
+:80 {
+	# CloudFront adds this secret header. Anything without it (for example someone
+	# else's CloudFront distribution, which the firewall also lets through) is refused.
+	@not_cloudfront {
+		not header X-Origin-Verify {$ORIGIN_VERIFY}
+	}
+	handle @not_cloudfront {
+		respond "forbidden" 403
+	}
+
+	# Chat streams its answer, so send each piece on immediately.
+	handle /api/copilotkit* {
+		reverse_proxy chat:8200 {
+			flush_interval -1
+		}
+	}
+
+	handle /api/resumes* {
+		reverse_proxy upload-api:8300
+	}
+
+	handle {
+		respond "not found" 404
+	}
+}
