@@ -1,0 +1,20 @@
+VIKRAM SINGH
+DevOps Engineer
+vikram.singh@example.com
+
+SUMMARY
+DevOps engineer who runs cloud infrastructure for financial services teams.
+
+SKILLS
+Kubernetes, Terraform, Go, Jenkins, Linux
+
+EXPERIENCE
+Crestline Bank | DevOps Engineer | 2020 – Present
+• Operated Kubernetes clusters hosting the bank's internal payment services.
+• Wrote Terraform modules to provision cloud networks.
+
+Pixel Soft | Systems Administrator | 2016 – 2020
+• Managed Linux servers and automated deployments with Jenkins.
+
+EDUCATION
+B.Tech Information Technology — Lakeshore Institute, 2016

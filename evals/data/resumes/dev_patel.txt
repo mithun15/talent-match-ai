@@ -1,0 +1,18 @@
+DEV PATEL
+Supply Chain Analyst
+dev.patel@example.com
+
+SUMMARY
+Supply chain analyst in grocery retail, planning stock and supplier deliveries.
+
+SKILLS
+Excel, SAP, SQL, Demand Planning
+
+EXPERIENCE
+FreshMart Retail — Supply Chain Analyst
+May 2019 – Present
+• Forecast weekly demand for fresh food and packaged goods across 40 supermarkets.
+• Reduced stock-outs by 22% by changing supplier delivery schedules.
+
+EDUCATION
+B.E. Industrial Engineering — Summit Institute, 2019

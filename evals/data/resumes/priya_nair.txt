@@ -1,0 +1,22 @@
+PRIYA NAIR
+Revenue Analyst
+priya.nair@example.com | +00 000 000 0001
+
+SUMMARY
+Revenue analyst with 5 years in the hotel industry, forecasting room demand and pricing for a resort group.
+
+SKILLS
+Excel, SQL, Power BI, Revenue Management Systems, Forecasting
+
+EXPERIENCE
+Lakeview Hotels Group — Revenue Analyst
+Mar 2021 – Present
+• Forecast daily room demand for 12 resort properties and set room pricing.
+• Built a Power BI dashboard tracking occupancy rate and average daily rate.
+
+Harbor Stay Inns — Reservations Executive
+Jun 2018 – Feb 2021
+• Managed room reservations and handled guest booking requests for a 90-room hotel.
+
+EDUCATION
+B.Com, Hospitality and Tourism Management — Coastal University, 2018

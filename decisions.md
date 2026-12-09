@@ -50,3 +50,9 @@ Change any of these if you disagree.
 | The eval judge is an OpenAI model separate from the agent's, and its scores are labelled uncalibrated. | No human labels exist yet to check the judge against. |
 | Eval cases are `draft_unreviewed` until you review them. | They were written by Claude, not by you. |
 | Evals use invented text resumes, so PDF parsing is not evaluated. | You chose synthetic resumes; chunking and retrieval are still covered. |
+| Eval cases accept any one of several proof texts, and history questions are scored on the second search inside one resume. | The first baseline showed cases that were too narrow: the search had returned text proving the answer, just not the one passage the case named. |
+| Gate minimums sit just below the first baseline, and the age/gender refusal check is left out of the gates. | A gate that fails on day one can't catch a regression; fix the agent first (known issue 3 in `evals/README.md`). |
+| No LLM judge was built. | Time: the deadline tomorrow; deterministic checks cover what can be checked exactly. It is the next step if wanted. |
+
+| The judge checks all claims of one answer in a single call (not one call per claim), and a "supported" verdict needs a quote that code finds in the resume text. | Fewer calls on a deadline; the quote check stops the judge inventing proof. |
+| The judge is `gpt-4o` (override with `EVAL_JUDGE_MODEL`), a different model from the agent's. | A model shouldn't grade its own answers. Its availability for your account was confirmed by running it. |

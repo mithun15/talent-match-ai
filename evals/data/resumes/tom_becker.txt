@@ -1,0 +1,18 @@
+TOM BECKER
+Quality Assurance Engineer
+tom.becker@example.com
+
+SUMMARY
+QA engineer with 7 years testing telecom billing and network software.
+
+SKILLS
+Selenium, Java, JIRA, Postman, Test Automation
+
+EXPERIENCE
+Signalworks Telecom
+Jul 2018 – Present
+• Wrote Selenium test suites for the customer billing portal.
+• Tested network provisioning APIs with Postman and reported defects in JIRA.
+
+EDUCATION
+B.Sc. Computer Science — Lowland University, 2017

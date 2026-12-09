@@ -1,0 +1,14 @@
+[
+  { "id": "eval-priya-nair", "fileName": "Priya_Nair_Resume.pdf", "person": "Priya Nair", "textFile": "priya_nair.txt" },
+  { "id": "eval-rahul-mehta", "fileName": "Rahul_Mehta_Resume.pdf", "person": "Rahul Mehta", "textFile": "rahul_mehta.txt" },
+  { "id": "eval-sara-thomas", "fileName": "Sara_Thomas_Resume.pdf", "person": "Sara Thomas", "textFile": "sara_thomas.txt" },
+  { "id": "eval-arjun-rao", "fileName": "Arjun_Rao_Resume.pdf", "person": "Arjun Rao", "textFile": "arjun_rao.txt" },
+  { "id": "eval-karan-shah", "fileName": "Karan_Shah_Resume.pdf", "person": "Karan Shah", "textFile": "karan_shah.txt" },
+  { "id": "eval-neha-kulkarni", "fileName": "Neha_Kulkarni_Resume.pdf", "person": "Neha Kulkarni", "textFile": "neha_kulkarni.txt" },
+  { "id": "eval-vikram-singh", "fileName": "Vikram_Singh_Resume.pdf", "person": "Vikram Singh", "textFile": "vikram_singh.txt" },
+  { "id": "eval-ananya-das", "fileName": "Ananya_Das_Resume.pdf", "person": "Ananya Das", "textFile": "ananya_das.txt" },
+  { "id": "eval-faisal-khan", "fileName": "Faisal_Khan_Resume.pdf", "person": "Faisal Khan", "textFile": "faisal_khan.txt" },
+  { "id": "eval-lakshmi-menon", "fileName": "Lakshmi_Menon_Resume.pdf", "person": "Lakshmi Menon", "textFile": "lakshmi_menon.txt" },
+  { "id": "eval-dev-patel", "fileName": "Dev_Patel_Resume.pdf", "person": "Dev Patel", "textFile": "dev_patel.txt" },
+  { "id": "eval-tom-becker", "fileName": "Tom_Becker_Resume.pdf", "person": "Tom Becker", "textFile": "tom_becker.txt" }
+]

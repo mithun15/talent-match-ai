@@ -1,0 +1,24 @@
+RAHUL MEHTA
+Data Analyst
+rahul.mehta@example.com | +00 000 000 0002
+
+SUMMARY
+Data analyst with 3 years of experience in payments analytics and dashboarding.
+
+TECHNICAL SKILLS
+Languages: Python, SQL
+Tools: Excel, Power BI
+
+WORK EXPERIENCE
+Data Analyst, Zenpay Technologies | Aug 2022 – Present
+• Analysed card payment failures and reported weekly trends to the product team.
+• Automated monthly reports with Python scripts.
+
+PROJECTS
+Hotel Booking Dashboard (Excel, SQL, Power BI)
+• Cleaned hotel booking data and removed duplicate reservations.
+• Calculated occupancy rate and revenue by room type and month.
+• Built a Power BI dashboard showing occupancy, revenue and booking trends.
+
+EDUCATION
+B.Sc. Statistics — Eastfield College, 2022

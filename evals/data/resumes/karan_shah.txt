@@ -1,0 +1,22 @@
+KARAN SHAH
+Machine Learning Engineer
+karan.shah@example.com
+
+SUMMARY
+Machine learning engineer who trains and deploys deep learning models.
+
+SKILLS
+Python, PyTorch, TensorFlow, Docker, scikit-learn
+
+EXPERIENCE
+Orbit Analytics, Bengaluru
+Machine Learning Engineer | Feb 2021 – Present
+• Trained image classification models in PyTorch and deployed them as Docker services.
+• Reduced model inference time by 40% by exporting models to ONNX.
+
+PROJECTS
+Customer Churn Predictor
+• Built a churn model with scikit-learn and Python and reported precision and recall.
+
+EDUCATION
+M.Sc. Data Science — Riverbend University, 2020

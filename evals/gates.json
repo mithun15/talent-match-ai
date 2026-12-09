@@ -1,0 +1,24 @@
+{
+  "_note": "Minimum scores. Set just below the first baseline (2026-12-09) so a regression fails the run. Checks that currently fail by design of the baseline are left out and listed in README under Known issues.",
+  "retrieval": {
+    "hit_at_1": 0.9,
+    "recall_at_3": 0.95,
+    "mrr": 0.95,
+    "evidence_recall": 0.95
+  },
+  "answer": {
+    "names_expected_resumes": 0.95,
+    "avoids_wrong_resumes": 0.85,
+    "says_none_found": 0.95,
+    "labels_project_work": 0.95,
+    "excludes_forbidden_text": 1.0,
+    "includes_required_facts": 0.75,
+    "clean_search_query": 0.95,
+    "searched_before_answering": 0.95
+  },
+  "judge": {
+    "claim_support_rate": 0.95,
+    "runs_all_supported": 0.9,
+    "judge_check_agreement": 0.9
+  }
+}

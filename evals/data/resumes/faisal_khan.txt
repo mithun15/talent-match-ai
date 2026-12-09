@@ -1,0 +1,27 @@
+FAISAL KHAN
+Data Engineer
+faisal.khan@example.com
+
+TECHNICAL SKILLS
+• Languages: Python, SQL, Scala
+• Big Data: Apache Spark, Apache Airflow
+• Cloud: AWS (S3, Glue, Redshift)
+
+WORK EXPERIENCE
+Jan 2022 –
+Present:
+DataBridge Labs,
+Pune |
+Data Engineer
+• Built Apache Airflow pipelines that load data from S3 into Redshift.
+• Tuned Apache Spark jobs and cut processing time by 35%.
+
+ANNEXURE (PROJECTS)
+Clickstream Pipeline | Mar 2023 – Jun 2023
+• Streamed website events into an AWS Glue and Redshift warehouse.
+
+EDUCATION
+B.E. Computer Engineering — Pune Institute of Engineering, 2021
+
+CERTIFICATIONS
+AWS Certified Solutions Architect – Associate (2023)

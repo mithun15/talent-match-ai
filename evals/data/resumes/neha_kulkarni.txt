@@ -1,0 +1,21 @@
+NEHA KULKARNI
+Credit Risk Analyst
+neha.kulkarni@example.com
+
+SUMMARY
+Credit risk analyst with 6 years in retail banking.
+
+SKILLS
+SAS, R, SQL, Credit Scoring, Regulatory Reporting
+
+EXPERIENCE
+Crestline Bank — Credit Risk Analyst
+Sep 2019 – Present
+• Built and monitored credit scorecards for the personal loan portfolio.
+• Prepared quarterly regulatory reports on loan defaults.
+
+EDUCATION
+MBA Finance — Westgate Business School, 2019
+
+CERTIFICATIONS
+Financial Risk Manager (FRM), Part II — 2021

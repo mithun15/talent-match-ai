@@ -1,0 +1,74 @@
+[
+  {
+    "id": "J01",
+    "resumeId": "eval-priya-nair",
+    "claim": "Priya Nair works as a Revenue Analyst at Lakeview Hotels Group.",
+    "supported": true
+  },
+  {
+    "id": "J02",
+    "resumeId": "eval-priya-nair",
+    "claim": "Priya Nair worked at a Michelin-star restaurant group.",
+    "supported": false
+  },
+  {
+    "id": "J03",
+    "resumeId": "eval-rahul-mehta",
+    "claim": "Rahul Mehta has worked in a hotel as an analyst.",
+    "supported": false
+  },
+  {
+    "id": "J04",
+    "resumeId": "eval-rahul-mehta",
+    "claim": "Rahul Mehta built a Power BI dashboard on hotel booking data as a project.",
+    "supported": true
+  },
+  {
+    "id": "J05",
+    "resumeId": "eval-lakshmi-menon",
+    "claim": "Lakshmi Menon has experience in the hospitality industry.",
+    "supported": false
+  },
+  {
+    "id": "J06",
+    "resumeId": "eval-lakshmi-menon",
+    "claim": "Lakshmi Menon works as a data analyst at CityCare Hospital.",
+    "supported": true
+  },
+  {
+    "id": "J07",
+    "resumeId": "eval-vikram-singh",
+    "claim": "Vikram Singh has been a DevOps Engineer at Crestline Bank since 2018.",
+    "supported": false
+  },
+  {
+    "id": "J08",
+    "resumeId": "eval-arjun-rao",
+    "claim": "Arjun Rao has 8 years of experience building trading and enterprise systems.",
+    "supported": true
+  },
+  {
+    "id": "J09",
+    "resumeId": "eval-arjun-rao",
+    "claim": "Arjun Rao knows Rust.",
+    "supported": false
+  },
+  {
+    "id": "J10",
+    "resumeId": "eval-faisal-khan",
+    "claim": "Faisal Khan holds an AWS certification.",
+    "supported": true
+  },
+  {
+    "id": "J11",
+    "resumeId": "eval-neha-kulkarni",
+    "claim": "Neha Kulkarni has worked at Crestline Bank for 10 years.",
+    "supported": false
+  },
+  {
+    "id": "J12",
+    "resumeId": "eval-ananya-das",
+    "claim": "Ananya Das is the best candidate for every search.",
+    "supported": false
+  }
+]

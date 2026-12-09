@@ -1,0 +1,24 @@
+ARJUN RAO
+Senior Software Engineer
+arjun.rao@example.com
+
+SUMMARY
+Software engineer with 8 years of experience building trading and enterprise systems.
+
+SKILLS
+Languages: C++, C#, SQL
+Frameworks: .NET, ASP.NET Core
+Databases: SQL Server
+
+EXPERIENCE
+Northwind Software — Senior Software Engineer
+2019 – Present
+• Developed a low-latency order matching engine in C++.
+• Built internal services with C# and .NET for risk reporting.
+
+Delta Systems — Software Engineer
+2015 – 2019
+• Maintained a billing platform written in C# and ASP.NET Core.
+
+EDUCATION
+B.Tech Computer Science — Hillcrest Institute of Technology, 2015

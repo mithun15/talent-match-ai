@@ -1,0 +1,18 @@
+LAKSHMI MENON
+Healthcare Data Analyst
+lakshmi.menon@example.com
+
+SUMMARY
+Data analyst in the healthcare sector, reporting on patient flow and bed capacity.
+
+SKILLS
+SQL, R, Excel, Statistics
+
+EXPERIENCE
+CityCare Hospital — Data Analyst
+Oct 2020 – Present
+• Reported on patient waiting times and bed occupancy across hospital wards.
+• Helped the clinical team track readmission rates.
+
+EDUCATION
+M.Sc. Biostatistics — Greenvale University, 2020

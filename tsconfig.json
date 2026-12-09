@@ -11,5 +11,5 @@
     "rootDir": ".",
     "types": ["node"]
   },
-  "include": ["*.ts", "indexer/**/*.ts"]
+  "include": ["*.ts", "indexer/**/*.ts", "evals/**/*.ts"]
 }
